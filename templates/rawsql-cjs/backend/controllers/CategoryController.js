@@ -1,0 +1,6 @@
+const db = require('../config/db');
+const getCategories = async (req, res, next) => { try { const [rows] = await db.query('SELECT * FROM categories ORDER BY id DESC'); res.json(rows); } catch (err) { next(err); } };
+const createCategory = async (req, res, next) => { try { if (!req.body.name) return res.status(400).json({ message: 'Category name is required' }); const [result] = await db.query('INSERT INTO categories (name) VALUES (?)', [req.body.name]); res.status(201).json({ id: result.insertId, name: req.body.name }); } catch (err) { next(err); } };
+const updateCategory = async (req, res, next) => { try { const [result] = await db.query('UPDATE categories SET name=? WHERE id=?', [req.body.name, req.params.id]); if (!result.affectedRows) return res.status(404).json({ message: 'Category not found' }); res.json({ message: 'Category updated' }); } catch (err) { next(err); } };
+const deleteCategory = async (req, res, next) => { try { const [result] = await db.query('DELETE FROM categories WHERE id=?', [req.params.id]); if (!result.affectedRows) return res.status(404).json({ message: 'Category not found' }); res.json({ message: 'Category deleted' }); } catch (err) { next(err); } };
+module.exports = { getCategories, createCategory, updateCategory, deleteCategory };

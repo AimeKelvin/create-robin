@@ -1,0 +1,17 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+const userRoutes = require('./routes/UserRoutes');
+const productRoutes = require('./routes/ProductRoutes');
+const categoryRoutes = require('./routes/CategoryRoutes');
+const { errorHandler, notFound } = require('./middleware/errorMiddleware');
+const app = express();
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:__FRONTEND_PORT__' }));
+app.use(express.json());
+app.get('/', (req, res) => res.json({ message: 'create-robin API running' }));
+app.use('/api/users', userRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use(notFound);
+app.use(errorHandler);
+module.exports = app;

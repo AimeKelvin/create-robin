@@ -1,0 +1,8 @@
+const db = require('../config/db');
+const selectSql = `SELECT p.*, c.name AS categoryName FROM products p LEFT JOIN categories c ON p.categoryId = c.id ORDER BY p.id DESC`;
+const shape = (p) => ({ ...p, category: p.categoryName ? { id: p.categoryId, name: p.categoryName } : null });
+const getProducts = async (req, res, next) => { try { const [rows] = await db.query(selectSql); res.json(rows.map(shape)); } catch (err) { next(err); } };
+const createProduct = async (req, res, next) => { try { const { name, price, quantity, categoryId } = req.body; if (!name || price === '' || quantity === '') return res.status(400).json({ message: 'Name, price and quantity are required' }); const [result] = await db.query('INSERT INTO products (name,price,quantity,categoryId) VALUES (?,?,?,?)', [name, price, quantity, categoryId || null]); res.status(201).json({ id: result.insertId, name, price, quantity, categoryId }); } catch (err) { next(err); } };
+const updateProduct = async (req, res, next) => { try { const { name, price, quantity, categoryId } = req.body; const [result] = await db.query('UPDATE products SET name=?, price=?, quantity=?, categoryId=? WHERE id=?', [name, price, quantity, categoryId || null, req.params.id]); if (!result.affectedRows) return res.status(404).json({ message: 'Product not found' }); res.json({ message: 'Product updated' }); } catch (err) { next(err); } };
+const deleteProduct = async (req, res, next) => { try { const [result] = await db.query('DELETE FROM products WHERE id=?', [req.params.id]); if (!result.affectedRows) return res.status(404).json({ message: 'Product not found' }); res.json({ message: 'Product deleted' }); } catch (err) { next(err); } };
+module.exports = { getProducts, createProduct, updateProduct, deleteProduct };
